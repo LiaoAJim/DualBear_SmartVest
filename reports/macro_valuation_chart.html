@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DualBear 台美股總體經濟、美債與去估值戰略全景圖</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <style>
+    body {
+      background-color: #0b0f19;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif;
+      margin: 0;
+      padding: 16px 24px;
+    }
+    .control-panel {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+    }
+    .control-row-1 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 10px;
+    }
+    .control-row-2 {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .checkbox-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+      border-radius: 4px;
+      accent-color: #0284c7;
+    }
+    /* 線條圖樣指示器 */
+    .line-indicator {
+      display: inline-block;
+      width: 24px;
+      height: 0;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+    .ind-solid { border-top: 3px solid; }
+    .ind-dash { border-top: 3px dashed; }
+    .ind-dot { border-top: 3px dotted; }
+    .ind-dashdot { border-top: 3px dashed; border-bottom: 1px solid; height: 3px; }
+    
+    .tag-nasdaq { color: #38bdf8; }
+    .tag-taiex { color: #4ade80; }
+    .tag-us10y { color: #f43f5e; }
+    .tag-us30y { color: #c084fc; }
+    .tag-fed { color: #fb923c; }
+    .tag-nasey { color: #67e8f9; }
+    .tag-twey { color: #86efac; }
+    .tag-userp { color: #e879f9; }
+    .tag-twerp { color: #2dd4bf; }
+
+    /* 快捷按鈕與選中高亮改色樣式 */
+    .btn-quick {
+      font-size: 13px;
+      padding: 5px 13px;
+      border-radius: 6px;
+      background-color: #283548;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s ease-in-out;
+    }
+    .btn-quick:hover {
+      background-color: #3b4c64;
+      color: #ffffff;
+      border-color: #64748b;
+    }
+    .btn-quick.active {
+      background-color: #0284c7 !important;
+      color: #ffffff !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+
+    .chart-container {
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: #111827;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+      margin-bottom: 24px;
+    }
+
+    /* 圖表下方宏觀量化深度解析常駐卡片 */
+    .macro-guide-card {
+      background-color: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 8px;
+      margin-bottom: 32px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+    }
+    .macro-guide-header {
+      background-color: #1e293b;
+      border-bottom: 1px solid #334155;
+      padding: 16px 24px;
+    }
+
+    .diagnosis-grid {
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 14px;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+    .diag-card {
+      background-color: #161f30;
+      border: 1px solid #283548;
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    @media (max-width: 640px) {
+      .diagnosis-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+    .diag-header {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #283548;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .diag-item {
+      font-size: 13.5px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .diag-label { color: #94a3b8; }
+    .diag-val { font-weight: 600; color: #f1f5f9; }
+    .diag-badge {
+      display: block;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      line-height: 1.4;
+    }
+    .badge-danger {
+      color: #f87171;
+      border-color: #7f1d1d;
+      background-color: rgba(127, 29, 29, 0.2);
+    }
+    .badge-success {
+      color: #4ade80;
+      border-color: #14532d;
+      background-color: rgba(20, 83, 45, 0.2);
+    }
+    .badge-neutral {
+      color: #38bdf8;
+      border-color: #0369a1;
+      background-color: rgba(3, 105, 161, 0.2);
+    }
+    .modal-content.dark-modal {
+      background-color: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6);
+    }
+    .dark-modal .modal-header {
+      border-bottom: 1px solid #1e293b;
+      background-color: #1e293b;
+      border-top-left-radius: 11px;
+      border-top-right-radius: 11px;
+    }
+    .dark-modal .modal-footer {
+      border-top: 1px solid #1e293b;
+      background-color: #1e293b;
+      border-bottom-left-radius: 11px;
+      border-bottom-right-radius: 11px;
+    }
+    .formula-box {
+      background-color: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 14px 0;
+      font-family: Consolas, monospace;
+      color: #38bdf8;
+      font-size: 14px;
+    }
+    .point-card {
+      background-color: #1e293b;
+      border-left: 4px solid #0284c7;
+      border-radius: 4px 8px 8px 4px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+    .point-title {
+      font-weight: 700;
+      color: #f8fafc;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+    .point-desc {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.6;
+      margin: 0;
+    }
+  
+    .main-header {
+      padding: 4px 0 16px 0;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .main-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.5px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      color: #94a3b8;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-badge b {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 主視窗頂部主標題 -->
+  <div class="main-header">
+    <h1 class="main-title">🐻 DualBear 台美股總體經濟、美債與去估值戰略全景圖</h1>
+    <div class="header-meta">
+      <span class="header-badge">📅 行情基準日: <b>2026-12-02</b></span>
+      <span class="header-badge">🕒 報表生成時間: <b>2026-12-03 18:23:58</b></span>
+    </div>
+  </div>
+
+  <!-- 戰略情報與去估值診斷卡片區 -->
+  <div class="diagnosis-grid">
+    <!-- 卡片 1: 全球無風險利率定價核心 -->
+    <div class="diag-card">
+      <div class="diag-header">
+        <span class="text-danger">🏛️ 全球無風險利率 (美國公債)</span>
+        <span style="font-size:12px; color:#94a3b8;">2026-12-02</span>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">美債 10 年期殖利率 (^TNX):</span>
+        <span class="diag-val">5.08%</span>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">美債 30 年期殖利率 (^TYX):</span>
+        <span class="diag-val">5.43%</span>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">聯準會 / 3 月期國債利率 (^IRX):</span>
+        <span class="diag-val">4.22%</span>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">台美 10Y 公債利差:</span>
+        <span class="diag-val text-warning">3.07%</span>
+      </div>
+      <div class="diag-badge badge-neutral">
+        💡 <strong>定價之錨</strong>：10Y 美債殖利率高於 4.8%，形成全球無風險回報基準，促使資金重估股市估值。
+      </div>
+    </div>
+
+    <!-- 卡片 2: 美股科技去估值監測 -->
+    <div class="diag-card">
+      <div class="diag-header">
+        <span class="text-info">🇺🇸 美股科技大盤 (Nasdaq)</span>
+        <span style="font-size:12px; color:#94a3b8;">2026-12-02</span>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">那指本益比 (P/E Ratio):</span>
+        <span class="diag-val">25.8 倍</span>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">那指盈餘殖利率 (1/PE):</span>
+        <span class="diag-val text-info">3.88%</span>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">美股對美債 10Y ERP 溢酬:</span>
+        <span class="diag-val text-danger">-1.2%</span>
+      </div>
+      <div class="diag-badge badge-danger">
+        ⚠️ <strong>去估值狀態</strong>：【極度昂貴・去估值高危】(美債殖利率遠高於美股獲利率，資金流向美債)
+      </div>
+    </div>
+
+    <!-- 卡片 3: 台股加權與跨國配美債 -->
+    <div class="diag-card">
+      <div class="diag-header">
+        <span class="text-success">🇹🇼 台股加權 (TAIEX) 與配美債</span>
+        <span style="font-size:12px; color:#94a3b8;">2026-12-02</span>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">台股加權本益比 (PE):</span>
+        <span class="diag-val">25.0 倍</span>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">台股盈餘殖利率 (1/PE):</span>
+        <span class="diag-val text-success">4.0%</span>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">台股獲利對美債 10Y ERP:</span>
+        <span class="diag-val text-danger">-1.08%</span>
+      </div>
+      <div class="diag-badge badge-danger">
+        🎯 <strong>配置建議</strong>：【強烈建議配美債】(台股獲利率低於無風險美債，外資必提款賣股)
+      </div>
+    </div>
+
+    <!-- 卡片 4: 籌碼與融資斷頭風暴 (對齊全域真實維持率) -->
+    <div class="diag-card">
+      <div class="diag-header">
+        <span class="text-warning">⚡ 台股大盤融資斷頭監測</span>
+        <span style="font-size:12px; color:#94a3b8;">2026-12-02</span>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">全市場融資餘額:</span>
+        <span class="diag-val">4,341.8 億元</span>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">最新單日增減:</span>
+        <span class="diag-val text-info">+1.3 億元</span>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label">大盤融資維持率:</span>
+        <span class="diag-val text-success fw-bold" style="font-size:15px; color:#4ade80;">168.5% (安全水位)</span>
+      </div>
+      <div class="diag-badge badge-success">
+        ⚖️ <strong>籌碼診斷</strong>：⚖️【融資籌碼平穩】(未出現極端斷頭現象)
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 控制列：第1行放按鈕，第2行放線條勾選 -->
+  <div class="control-panel">
+    <!-- 第 1 行：左上角快捷按鈕群 + 最右側純圖示說明按鈕 -->
+    <div class="control-row-1">
+      <span class="panel-title">🎯 快捷視角：</span>
+      <button class="btn-quick active" id="btn_all" onclick="setPreset([true, true, true, true, true, true, true, true, true], this)">全選</button>
+      <button class="btn-quick" id="btn_ey_bond" onclick="setPreset([false, false, true, false, false, true, true, false, false], this)">殖利率 vs 美債</button>
+      <button class="btn-quick" id="btn_erp" onclick="setPreset([false, false, false, false, false, false, false, true, true], this)">僅看雙市場ERP</button>
+      <button class="btn-quick" id="btn_stocks" onclick="setPreset([true, true, false, false, false, false, false, false, false], this)">僅看雙股市</button>
+      <button class="btn-quick" id="btn_bonds" onclick="setPreset([false, false, true, true, true, false, false, false, false], this)">僅看美債利率</button>
+      <button class="btn-quick" id="btn_clear" onclick="setPreset([false, false, false, false, false, false, false, false, false], this)">全清</button>
+    </div>
+
+    <!-- 第 2 行：線條獨立勾選（文字旁附帶對應線型與顏色預覽） -->
+    <div class="control-row-2">
+      <span class="panel-title">📊 線條勾選：</span>
+
+      <label class="checkbox-item tag-nasdaq">
+        <input type="checkbox" id="chk_trace_0" checked onchange="toggleTrace(0, this.checked)">
+        <span class="line-indicator ind-solid" style="border-color:#38bdf8;"></span>
+        🇺🇸 那指大盤
+      </label>
+
+      <label class="checkbox-item tag-taiex">
+        <input type="checkbox" id="chk_trace_1" checked onchange="toggleTrace(1, this.checked)">
+        <span class="line-indicator ind-solid" style="border-color:#4ade80;"></span>
+        🇹🇼 台股加權
+      </label>
+
+      <label class="checkbox-item tag-us10y">
+        <input type="checkbox" id="chk_trace_2" checked onchange="toggleTrace(2, this.checked)">
+        <span class="line-indicator ind-dash" style="border-color:#f43f5e;"></span>
+        🏛️ 美債10Y
+      </label>
+
+      <label class="checkbox-item tag-us30y">
+        <input type="checkbox" id="chk_trace_3" checked onchange="toggleTrace(3, this.checked)">
+        <span class="line-indicator ind-dot" style="border-color:#c084fc;"></span>
+        🗽 美債30Y
+      </label>
+
+      <label class="checkbox-item tag-fed">
+        <input type="checkbox" id="chk_trace_4" checked onchange="toggleTrace(4, this.checked)">
+        <span class="line-indicator ind-solid" style="border-color:#fb923c; border-top-width:4px;"></span>
+        🏦 聯準會 / 3 月期國債利率
+      </label>
+
+      <label class="checkbox-item tag-nasey">
+        <input type="checkbox" id="chk_trace_5" checked onchange="toggleTrace(5, this.checked)">
+        <span class="line-indicator ind-dashdot" style="border-color:#67e8f9;"></span>
+        📊 那指盈餘殖利率(1/PE)
+      </label>
+
+      <label class="checkbox-item tag-twey">
+        <input type="checkbox" id="chk_trace_6" checked onchange="toggleTrace(6, this.checked)">
+        <span class="line-indicator ind-dashdot" style="border-color:#86efac;"></span>
+        📈 台股盈餘殖利率(1/PE)
+      </label>
+
+      <label class="checkbox-item tag-userp">
+        <input type="checkbox" id="chk_trace_7" checked onchange="toggleTrace(7, this.checked)">
+        <span class="line-indicator ind-solid" style="border-color:#e879f9; border-top-width:4px;"></span>
+        💎 美股10Y ERP
+      </label>
+
+      <label class="checkbox-item tag-twerp">
+        <input type="checkbox" id="chk_trace_8" checked onchange="toggleTrace(8, this.checked)">
+        <span class="line-indicator ind-solid" style="border-color:#2dd4bf; border-top-width:4px;"></span>
+        ⚖️ 台股10Y ERP
+      </label>
+    </div>
+  </div>
+
+  <!-- 圖表畫布 -->
+  <div class="chart-container">
+    <div>                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-3.5.0.min.js" integrity="sha256-fHbNLP+GlIXN+efbQec78UkemUz3NJp7UmfGxC1tNxs=" crossorigin="anonymous"></script>                <div id="28cb7d2c-1ab6-4988-82cb-e5670890d55f" class="plotly-graph-div" style="height:720px; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("28cb7d2c-1ab6-4988-82cb-e5670890d55f")) {                    Plotly.newPlot(                        "28cb7d2c-1ab6-4988-82cb-e5670890d55f",                        [{"hovertemplate":"🇺🇸 那指大盤: %{y:,.1f} 點\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#38bdf8","width":2.2},"name":"🇺🇸 那斯達克 (Nasdaq)","x":["2026-06-08T00:00:00","2026-06-09T00:00:00","2026-06-10T00:00:00","2026-06-11T00:00:00","2026-06-12T00:00:00","2026-06-15T00:00:00","2026-06-16T00:00:00","2026-06-17T00:00:00","2026-06-18T00:00:00","2026-06-22T00:00:00","2026-06-23T00:00:00","2026-06-24T00:00:00","2026-06-25T00:00:00","2026-06-26T00:00:00","2026-06-29T00:00:00","2026-06-30T00:00:00","2026-07-01T00:00:00","2026-07-02T00:00:00","2026-07-03T00:00:00","2026-07-06T00:00:00","2026-07-07T00:00:00","2026-07-08T00:00:00","2026-07-09T00:00:00","2026-07-10T00:00:00","2026-07-13T00:00:00","2026-07-14T00:00:00","2026-07-15T00:00:00","2026-07-16T00:00:00","2026-07-17T00:00:00","2026-07-20T00:00:00","2026-07-21T00:00:00","2026-07-22T00:00:00","2026-07-23T00:00:00","2026-07-24T00:00:00","2026-07-27T00:00:00","2026-07-28T00:00:00","2026-07-29T00:00:00","2026-07-30T00:00:00","2026-07-31T00:00:00","2026-08-03T00:00:00","2026-08-04T00:00:00","2026-08-05T00:00:00","2026-08-06T00:00:00","2026-08-07T00:00:00","2026-08-10T00:00:00","2026-08-11T00:00:00","2026-08-12T00:00:00","2026-08-13T00:00:00","2026-08-14T00:00:00","2026-08-17T00:00:00","2026-08-18T00:00:00","2026-08-19T00:00:00","2026-08-20T00:00:00","2026-08-21T00:00:00","2026-08-24T00:00:00","2026-08-25T00:00:00","2026-08-26T00:00:00","2026-08-27T00:00:00","2026-08-28T00:00:00","2026-08-31T00:00:00","2026-09-01T00:00:00","2026-09-02T00:00:00","2026-09-03T00:00:00","2026-09-04T00:00:00","2026-09-07T00:00:00","2026-09-08T00:00:00","2026-09-09T00:00:00","2026-09-10T00:00:00","2026-09-11T00:00:00","2026-09-14T00:00:00","2026-09-15T00:00:00","2026-09-16T00:00:00","2026-09-17T00:00:00","2026-09-18T00:00:00","2026-09-21T00:00:00","2026-09-22T00:00:00","2026-09-23T00:00:00","2026-09-24T00:00:00","2026-09-25T00:00:00","2026-09-28T00:00:00","2026-09-29T00:00:00","2026-09-30T00:00:00","2026-10-01T00:00:00","2026-10-02T00:00:00","2026-10-05T00:00:00","2026-10-06T00:00:00","2026-10-07T00:00:00","2026-10-08T00:00:00","2026-10-09T00:00:00","2026-10-12T00:00:00","2026-10-13T00:00:00","2026-10-14T00:00:00","2026-10-15T00:00:00","2026-10-16T00:00:00","2026-10-19T00:00:00","2026-10-20T00:00:00","2026-10-21T00:00:00","2026-10-22T00:00:00","2026-10-23T00:00:00","2026-10-26T00:00:00","2026-10-27T00:00:00","2026-10-28T00:00:00","2026-10-29T00:00:00","2026-10-30T00:00:00","2026-11-02T00:00:00","2026-11-03T00:00:00","2026-11-04T00:00:00","2026-11-05T00:00:00","2026-11-06T00:00:00","2026-11-09T00:00:00","2026-11-10T00:00:00","2026-11-11T00:00:00","2026-11-12T00:00:00","2026-11-13T00:00:00","2026-11-16T00:00:00","2026-11-17T00:00:00","2026-11-18T00:00:00","2026-11-19T00:00:00","2026-11-20T00:00:00","2026-11-23T00:00:00","2026-11-24T00:00:00","2026-11-25T00:00:00","2026-11-26T00:00:00","2026-11-27T00:00:00","2026-11-30T00:00:00","2026-12-01T00:00:00","2026-12-02T00:00:00"],"y":{"dtype":"f8","bdata":"AAAAQGpS2UAAAACAtBPZQAAAAABglNhAAAAAQGo02UAAAADANUjZQAAAACD8DtpAAAAAwBXC2UAAAABAamnZQAAAAIB75dlAAAAAYKaN2UAAAACAwvzYQAAAAAAp4dhAAAAAYKbD2EAAAACgZ7TYQAAAAAAJN9lAAAAAIG6Z2UAAAADgAW7ZQAAAAOAqOtlAAAAA4Co62UAAAABASoLZQAAAACCsNtlAAAAAoKlD2UAAAAAAuZfZQAAAAABnqtlAAAAAgEtE2UAAAACgwH7ZQAAAAMBOp9lAAAAAwHxG2UAAAABgD+zYQAAAAIAE6dhAAAAAgE072UAAAACguRbZQAAAACBsjNhAAAAAgPRj2EAAAAAgBVnYQAAAAEA6S9hAAAAAILze10AAAACAi4jYQAAAAGB2x9hAAAAAoHlO2UAAAABgP\u002fbZQAAAACDcvtlAAAAAYBa72UAAAACgpxDaQAAAAABX+9lAAAAAwFzT2UAAAABgH\u002ffZQAAAAODBLNpAAAAAQEoa2kAAAABAOgXaQAAAAIBtrNlAAAAAwMW22UAAAADgynTZQAAAAIAdkdlAAAAAIAxf2UAAAABA04nZQAAAAMCMhNlAAAAAYFbr2UAAAADgmsjZQAAAAAC5wNlAAAAAQPF82UAAAAAgdZrZQAAAAOAD9tlAAAAAYL\u002fi2UAAAABgv+LZQAAAAEBazdlAAAAAwFWj2UAAAAAgbnjZQAAAAIBCt9lAAAAAQJqS2UAAAACAZF\u002fZQAAAAICbXtlAAAAAQJPM2UAAAACAoubZQAAAAMCFfNpAAAAA4BGb2kAAAACAAk7aQAAAAKDXTtpAAAAAIC5v2kAAAABgGDHaQAAAAIBiK9pAAAAA4EM72kAAAABg5j3aQAAAAAC3jdpAAAAA4FPV2kAAAACA8vPaQAAAACCs5NpAAAAAwFWO2kAAAADgirnaQAAAAKB5m9pAAAAAYBiR2kAAAACgNxHaQAAAAOBBFtpAAAAA4AGH2UAAAAAAuc\u002fZQAAAAIA0ztlAAAAAALcT2kAAAAAAN2bZQAAAAMDVWNlAAAAAYFiO2UAAAADgc9vZQAAAAGB27dlAAAAAIC6S2UAAAAAAQNfYQAAAAOATk9hAAAAAoADH2EAAAACgICLZQAAAAADAvtdAAAAAgNsA2EAAAAAASanYQAAAAKB3ethAAAAAIIze2EAAAADAhcXYQAAAAEARjNhAAAAAoHDv10AAAABgGMLXQAAAAGB429dAAAAAwMxR10AAAADAbhbWQAAAAOBjhtdAAAAAgGIt10AAAABAcwjXQAAAAEBzCNdAAAAAAGCQ10AAAACAzefXQAAAAEADONhAAAAAoEAc2EA="},"type":"scatter","xaxis":"x","yaxis":"y"},{"hovertemplate":"🇹🇼 台股加權: %{y:,.1f} 點\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#4ade80","width":2.2},"name":"🇹🇼 台股加權 (TAIEX)","x":["2026-06-08T00:00:00","2026-06-09T00:00:00","2026-06-10T00:00:00","2026-06-11T00:00:00","2026-06-12T00:00:00","2026-06-15T00:00:00","2026-06-16T00:00:00","2026-06-17T00:00:00","2026-06-18T00:00:00","2026-06-22T00:00:00","2026-06-23T00:00:00","2026-06-24T00:00:00","2026-06-25T00:00:00","2026-06-26T00:00:00","2026-06-29T00:00:00","2026-06-30T00:00:00","2026-07-01T00:00:00","2026-07-02T00:00:00","2026-07-03T00:00:00","2026-07-06T00:00:00","2026-07-07T00:00:00","2026-07-08T00:00:00","2026-07-09T00:00:00","2026-07-10T00:00:00","2026-07-13T00:00:00","2026-07-14T00:00:00","2026-07-15T00:00:00","2026-07-16T00:00:00","2026-07-17T00:00:00","2026-07-20T00:00:00","2026-07-21T00:00:00","2026-07-22T00:00:00","2026-07-23T00:00:00","2026-07-24T00:00:00","2026-07-27T00:00:00","2026-07-28T00:00:00","2026-07-29T00:00:00","2026-07-30T00:00:00","2026-07-31T00:00:00","2026-08-03T00:00:00","2026-08-04T00:00:00","2026-08-05T00:00:00","2026-08-06T00:00:00","2026-08-07T00:00:00","2026-08-10T00:00:00","2026-08-11T00:00:00","2026-08-12T00:00:00","2026-08-13T00:00:00","2026-08-14T00:00:00","2026-08-17T00:00:00","2026-08-18T00:00:00","2026-08-19T00:00:00","2026-08-20T00:00:00","2026-08-21T00:00:00","2026-08-24T00:00:00","2026-08-25T00:00:00","2026-08-26T00:00:00","2026-08-27T00:00:00","2026-08-28T00:00:00","2026-08-31T00:00:00","2026-09-01T00:00:00","2026-09-02T00:00:00","2026-09-03T00:00:00","2026-09-04T00:00:00","2026-09-07T00:00:00","2026-09-08T00:00:00","2026-09-09T00:00:00","2026-09-10T00:00:00","2026-09-11T00:00:00","2026-09-14T00:00:00","2026-09-15T00:00:00","2026-09-16T00:00:00","2026-09-17T00:00:00","2026-09-18T00:00:00","2026-09-21T00:00:00","2026-09-22T00:00:00","2026-09-23T00:00:00","2026-09-24T00:00:00","2026-09-25T00:00:00","2026-09-28T00:00:00","2026-09-29T00:00:00","2026-09-30T00:00:00","2026-10-01T00:00:00","2026-10-02T00:00:00","2026-10-05T00:00:00","2026-10-06T00:00:00","2026-10-07T00:00:00","2026-10-08T00:00:00","2026-10-09T00:00:00","2026-10-12T00:00:00","2026-10-13T00:00:00","2026-10-14T00:00:00","2026-10-15T00:00:00","2026-10-16T00:00:00","2026-10-19T00:00:00","2026-10-20T00:00:00","2026-10-21T00:00:00","2026-10-22T00:00:00","2026-10-23T00:00:00","2026-10-26T00:00:00","2026-10-27T00:00:00","2026-10-28T00:00:00","2026-10-29T00:00:00","2026-10-30T00:00:00","2026-11-02T00:00:00","2026-11-03T00:00:00","2026-11-04T00:00:00","2026-11-05T00:00:00","2026-11-06T00:00:00","2026-11-09T00:00:00","2026-11-10T00:00:00","2026-11-11T00:00:00","2026-11-12T00:00:00","2026-11-13T00:00:00","2026-11-16T00:00:00","2026-11-17T00:00:00","2026-11-18T00:00:00","2026-11-19T00:00:00","2026-11-20T00:00:00","2026-11-23T00:00:00","2026-11-24T00:00:00","2026-11-25T00:00:00","2026-11-26T00:00:00","2026-11-27T00:00:00","2026-11-30T00:00:00","2026-12-01T00:00:00","2026-12-02T00:00:00"],"y":{"dtype":"f8","bdata":"AAAAANk95UAAAAAgDtTlQAAAAEAxG+VAAAAAwK4R5UAAAABAIZHlQAAAAKCfKuZAAAAAICZe5kAAAACArGbmQAAAAGAmsOZAAAAAYLBP50AAAADAlP\u002fmQAAAAEBze+ZAAAAAYOiV5kAAAABgeMPlQAAAAMD8+OVAAAAAIL2F5kAAAACgX\u002fXmQAAAACAF0+ZAAAAA4JPX5kAAAACAjLvmQAAAAIDjNOZAAAAAIM1U5kAAAACAUyXmQAAAAIBTJeZAAAAAoJAo5kAAAABgPtjlQAAAAODyR+ZAAAAAYB9H5kAAAACg6NXkQAAAAGA2uuRAAAAA4BuZ5UAAAAAAOePlQAAAAOBZ5uVAAAAA4NpQ5UAAAAAgRk7lQAAAAIBrUORAAAAAwOWM40AAAACgqX\u002fjQAAAAAD4DeVAAAAAIE0v5UAAAAAgFSzlQAAAAEBzyOVAAAAAYJat5UAAAAAgPZjlQAAAAGAY8OVAAAAAABcI5kAAAABAwjnmQAAAAGCveOZAAAAAYGBe5kAAAACgKGTmQAAAAMCVH+ZAAAAAQOvV5UAAAACgt\u002fDlQAAAAEAJFeZAAAAAQErb5UAAAADALg7mQAAAAOATYeZAAAAAAOdy5kAAAABgbp\u002fmQAAAAAAPhuZAAAAAAJfs5kAAAAAAl4rmQAAAACA1ZOZAAAAAIOS65kAAAACgyBvnQAAAAAA5AOdAAAAAgOsJ50AAAACgj+vmQAAAAEAbjeZAAAAAoNBk5kAAAACg7zjmQAAAAMAcY+ZAAAAAAACa5kAAAAAAmAnnQAAAAODaTOdAAAAAgAVX50AAAABAqYPnQAAAAEATc+dAAAAAQBNz50AAAABAE3PnQAAAAMD+QedAAAAAIIRo50AAAACgL5znQAAAAKB3q+dAAAAAQAFG6EAAAACg0VPoQAAAAODLUehAAAAAIC4U6EAAAAAgLhToQAAAAMC+EuhAAAAA4Kma50AAAACAOr7nQAAAAOA77+ZAAAAAYOgA50AAAACAwtzmQAAAAMCdmuZAAAAAoPjk5kAAAADALXvmQAAAAMAte+ZAAAAAwC175kAAAABgB4LmQAAAAIBy9+ZAAAAAgAqk5kAAAACAehPmQAAAAIAE7+VAAAAAQHEl5UAAAAAgnfjkQAAAAADXTORAAAAAgLRi40AAAABgtlfkQAAAAID92uRAAAAAwCSc5UAAAADgewrlQAAAAOBjU+VAAAAAgAIK5EAAAACAg5PjQAAAACBdoONAAAAAgFzD4kAAAABAKZjhQAAAAIB8+eFAAAAAQEuX40AAAADAbabiQAAAAOD5HeNAAAAAgIIx40AAAACg8RPkQAAAAECBSORAAAAAYIAk5EA="},"type":"scatter","xaxis":"x","yaxis":"y"},{"hovertemplate":"🏛️ 美債10Y殖利率: %{y:.2f}%\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#f43f5e","dash":"dash","width":2.2},"name":"🏛️ 美債10Y殖利率 (^TNX)","x":["2026-06-08T00:00:00","2026-06-09T00:00:00","2026-06-10T00:00:00","2026-06-11T00:00:00","2026-06-12T00:00:00","2026-06-15T00:00:00","2026-06-16T00:00:00","2026-06-17T00:00:00","2026-06-18T00:00:00","2026-06-22T00:00:00","2026-06-23T00:00:00","2026-06-24T00:00:00","2026-06-25T00:00:00","2026-06-26T00:00:00","2026-06-29T00:00:00","2026-06-30T00:00:00","2026-07-01T00:00:00","2026-07-02T00:00:00","2026-07-03T00:00:00","2026-07-06T00:00:00","2026-07-07T00:00:00","2026-07-08T00:00:00","2026-07-09T00:00:00","2026-07-10T00:00:00","2026-07-13T00:00:00","2026-07-14T00:00:00","2026-07-15T00:00:00","2026-07-16T00:00:00","2026-07-17T00:00:00","2026-07-20T00:00:00","2026-07-21T00:00:00","2026-07-22T00:00:00","2026-07-23T00:00:00","2026-07-24T00:00:00","2026-07-27T00:00:00","2026-07-28T00:00:00","2026-07-29T00:00:00","2026-07-30T00:00:00","2026-07-31T00:00:00","2026-08-03T00:00:00","2026-08-04T00:00:00","2026-08-05T00:00:00","2026-08-06T00:00:00","2026-08-07T00:00:00","2026-08-10T00:00:00","2026-08-11T00:00:00","2026-08-12T00:00:00","2026-08-13T00:00:00","2026-08-14T00:00:00","2026-08-17T00:00:00","2026-08-18T00:00:00","2026-08-19T00:00:00","2026-08-20T00:00:00","2026-08-21T00:00:00","2026-08-24T00:00:00","2026-08-25T00:00:00","2026-08-26T00:00:00","2026-08-27T00:00:00","2026-08-28T00:00:00","2026-08-31T00:00:00","2026-09-01T00:00:00","2026-09-02T00:00:00","2026-09-03T00:00:00","2026-09-04T00:00:00","2026-09-07T00:00:00","2026-09-08T00:00:00","2026-09-09T00:00:00","2026-09-10T00:00:00","2026-09-11T00:00:00","2026-09-14T00:00:00","2026-09-15T00:00:00","2026-09-16T00:00:00","2026-09-17T00:00:00","2026-09-18T00:00:00","2026-09-21T00:00:00","2026-09-22T00:00:00","2026-09-23T00:00:00","2026-09-24T00:00:00","2026-09-25T00:00:00","2026-09-28T00:00:00","2026-09-29T00:00:00","2026-09-30T00:00:00","2026-10-01T00:00:00","2026-10-02T00:00:00","2026-10-05T00:00:00","2026-10-06T00:00:00","2026-10-07T00:00:00","2026-10-08T00:00:00","2026-10-09T00:00:00","2026-10-12T00:00:00","2026-10-13T00:00:00","2026-10-14T00:00:00","2026-10-15T00:00:00","2026-10-16T00:00:00","2026-10-19T00:00:00","2026-10-20T00:00:00","2026-10-21T00:00:00","2026-10-22T00:00:00","2026-10-23T00:00:00","2026-10-26T00:00:00","2026-10-27T00:00:00","2026-10-28T00:00:00","2026-10-29T00:00:00","2026-10-30T00:00:00","2026-11-02T00:00:00","2026-11-03T00:00:00","2026-11-04T00:00:00","2026-11-05T00:00:00","2026-11-06T00:00:00","2026-11-09T00:00:00","2026-11-10T00:00:00","2026-11-11T00:00:00","2026-11-12T00:00:00","2026-11-13T00:00:00","2026-11-16T00:00:00","2026-11-17T00:00:00","2026-11-18T00:00:00","2026-11-19T00:00:00","2026-11-20T00:00:00","2026-11-23T00:00:00","2026-11-24T00:00:00","2026-11-25T00:00:00","2026-11-26T00:00:00","2026-11-27T00:00:00","2026-11-30T00:00:00","2026-12-01T00:00:00","2026-12-02T00:00:00"],"y":{"dtype":"f8","bdata":"AAAAgD81EkAAAAAArBwSQAAAAAACKxJAAAAAoBzaEUAAAAAgsPIRQAAAAIBB4BFAAAAAoEW2EUAAAACgHNoRQAAAAADTzRFAAAAAQDcJEkAAAAAA1fgRQAAAAOClmxFAAAAAgGiREUAAAACg7XwRQAAAAOD5fhFAAAAAQAisEUAAAABgZuYRQAAAAOCj8BFAAAAA4KPwEUAAAAAAf+oRQAAAACCyHRJAAAAA4KdGEkAAAACg7ycSQAAAAOCnRhJAAAAAwJ1vEkAAAABAClcSQAAAAIAULhJAAAAA4KdGEkAAAADg+ykSQAAAACBaZBJAAAAAYBKDEkAAAACgxKASQAAAAEDfzxJAAAAAwEu3EkAAAABAYpASQAAAAAB\u002fahJAAAAAoO18EkAAAACA6aYSQAAAAEDh+hJAAAAAwHa+EkAAAABADIISQAAAAODOdxJAAAAAgBSuEkAAAAAA16MSQAAAAKDGyxJAAAAAgGq8EkAAAABAXroSQAAAAEBikBJAAAAAQLTIEkAAAABAYOUSQAAAAKDx0hJAAAAAAKycEkAAAABAtMgSQAAAAEC28xJAAAAAYOXQEkAAAAAAVo4SQAAAAKDvpxJAAAAAwCCwEkAAAACgR+ESQAAAACAxCBNAAAAAoBovE0AAAACgGi8TQAAAAMBJDBNAAAAA4NAiE0AAAADg0CITQAAAACBYORNAAAAAgBZZE0AAAADgp8YTQAAAAGBm5hNAAAAAYBDYE0AAAABg5\u002fsTQAAAAOAkBhRAAAAAYLrJE0AAAADA8\u002f0TQAAAAKAc2hNAAAAAYDvfE0AAAABgvHQUQAAAAGDjpRRAAAAAgGq8FEAAAACAwvUUQAAAAMAeBRVAAAAAQAgsFUAAAAAgsPIUQAAAAOClGxVAAAAAwHY+FUAAAADAdBMVQAAAAOClGxVAAAAAQIvsFEAAAAAg2\u002fkUQAAAAIDC9RRAAAAAQDXeFEAAAABgj8IUQAAAAOAiWxRAAAAAIFpkFEAAAACgQ4sUQAAAAODOdxRAAAAAAIGVFEAAAABA388TQAAAAEC28xNAAAAAAKrxE0AAAAAA1fgTQAAAAIAULhRAAAAAYLz0E0AAAADAS7cTQAAAAMB0kxNAAAAAINnOE0AAAADAdJMTQAAAAIAWWRNAAAAAwJ1vE0AAAABgvHQTQAAAAICX7hNAAAAAwPP9E0AAAADgeGkUQAAAACCynRRAAAAAYOd7FEAAAADgeGkUQAAAAICVQxRAAAAAgD81FEAAAABg46UTQAAAAEAIrBNAAAAAILKdE0AAAAAgWmQTQAAAACBaZBNAAAAAwHa+E0AAAADgJrETQAAAAMBLNxRAAAAAANNNFEA="},"type":"scatter","xaxis":"x","yaxis":"y2"},{"hovertemplate":"🗽 美債30Y長債: %{y:.2f}%\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#c084fc","dash":"dot","width":2.0},"name":"🗽 美債30Y長債 (^TYX)","x":["2026-06-08T00:00:00","2026-06-09T00:00:00","2026-06-10T00:00:00","2026-06-11T00:00:00","2026-06-12T00:00:00","2026-06-15T00:00:00","2026-06-16T00:00:00","2026-06-17T00:00:00","2026-06-18T00:00:00","2026-06-22T00:00:00","2026-06-23T00:00:00","2026-06-24T00:00:00","2026-06-25T00:00:00","2026-06-26T00:00:00","2026-06-29T00:00:00","2026-06-30T00:00:00","2026-07-01T00:00:00","2026-07-02T00:00:00","2026-07-03T00:00:00","2026-07-06T00:00:00","2026-07-07T00:00:00","2026-07-08T00:00:00","2026-07-09T00:00:00","2026-07-10T00:00:00","2026-07-13T00:00:00","2026-07-14T00:00:00","2026-07-15T00:00:00","2026-07-16T00:00:00","2026-07-17T00:00:00","2026-07-20T00:00:00","2026-07-21T00:00:00","2026-07-22T00:00:00","2026-07-23T00:00:00","2026-07-24T00:00:00","2026-07-27T00:00:00","2026-07-28T00:00:00","2026-07-29T00:00:00","2026-07-30T00:00:00","2026-07-31T00:00:00","2026-08-03T00:00:00","2026-08-04T00:00:00","2026-08-05T00:00:00","2026-08-06T00:00:00","2026-08-07T00:00:00","2026-08-10T00:00:00","2026-08-11T00:00:00","2026-08-12T00:00:00","2026-08-13T00:00:00","2026-08-14T00:00:00","2026-08-17T00:00:00","2026-08-18T00:00:00","2026-08-19T00:00:00","2026-08-20T00:00:00","2026-08-21T00:00:00","2026-08-24T00:00:00","2026-08-25T00:00:00","2026-08-26T00:00:00","2026-08-27T00:00:00","2026-08-28T00:00:00","2026-08-31T00:00:00","2026-09-01T00:00:00","2026-09-02T00:00:00","2026-09-03T00:00:00","2026-09-04T00:00:00","2026-09-07T00:00:00","2026-09-08T00:00:00","2026-09-09T00:00:00","2026-09-10T00:00:00","2026-09-11T00:00:00","2026-09-14T00:00:00","2026-09-15T00:00:00","2026-09-16T00:00:00","2026-09-17T00:00:00","2026-09-18T00:00:00","2026-09-21T00:00:00","2026-09-22T00:00:00","2026-09-23T00:00:00","2026-09-24T00:00:00","2026-09-25T00:00:00","2026-09-28T00:00:00","2026-09-29T00:00:00","2026-09-30T00:00:00","2026-10-01T00:00:00","2026-10-02T00:00:00","2026-10-05T00:00:00","2026-10-06T00:00:00","2026-10-07T00:00:00","2026-10-08T00:00:00","2026-10-09T00:00:00","2026-10-12T00:00:00","2026-10-13T00:00:00","2026-10-14T00:00:00","2026-10-15T00:00:00","2026-10-16T00:00:00","2026-10-19T00:00:00","2026-10-20T00:00:00","2026-10-21T00:00:00","2026-10-22T00:00:00","2026-10-23T00:00:00","2026-10-26T00:00:00","2026-10-27T00:00:00","2026-10-28T00:00:00","2026-10-29T00:00:00","2026-10-30T00:00:00","2026-11-02T00:00:00","2026-11-03T00:00:00","2026-11-04T00:00:00","2026-11-05T00:00:00","2026-11-06T00:00:00","2026-11-09T00:00:00","2026-11-10T00:00:00","2026-11-11T00:00:00","2026-11-12T00:00:00","2026-11-13T00:00:00","2026-11-16T00:00:00","2026-11-17T00:00:00","2026-11-18T00:00:00","2026-11-19T00:00:00","2026-11-20T00:00:00","2026-11-23T00:00:00","2026-11-24T00:00:00","2026-11-25T00:00:00","2026-11-26T00:00:00","2026-11-27T00:00:00","2026-11-30T00:00:00","2026-12-01T00:00:00","2026-12-02T00:00:00"],"y":{"dtype":"f8","bdata":"AAAAgJMYFEAAAACgQwsUQAAAAKCZGRRAAAAAANPNE0AAAABgZuYTQAAAAOBN4hNAAAAAoEW2E0AAAABgObQTQAAAAMCfmhNAAAAAYLrJE0AAAABgj8ITQAAAAECLbBNAAAAAgJduE0AAAABgvHQTQAAAAOCjcBNAAAAA4KWbE0AAAAAgL90TQAAAAOCj8BNAAAAA4KPwE0AAAAAA1fgTQAAAAEAILBRAAAAAYI9CFEAAAACgRTYUQAAAAEC0SBRAAAAAIFpkFEAAAACAQWAUQAAAAAD+VBRAAAAAIFpkFEAAAABAiUEUQAAAAADVeBRAAAAAwB6FFEAAAAAgh5YUQAAAAKAarxRAAAAAYOOlFEAAAAAAAIAUQAAAAOBNYhRAAAAAoG6SFEAAAAAA\u002ftQUQAAAAKCZGRVAAAAAQIvsFEAAAABgj8IUQAAAAAAtshRAAAAAoBzaFEAAAABgENgUQAAAAADV+BRAAAAAAKrxFEAAAACg7fwUQAAAAKAc2hRAAAAAIFwPFUAAAACAajwVQAAAAADXIxVAAAAA4KfGFEAAAAAgsPIUQAAAAMCfGhVAAAAAQIvsFEAAAAAALbIUQAAAAMB2vhRAAAAAgJXDFEAAAACg8dIUQAAAAOD5\u002fhRAAAAAoG4SFUAAAACAaBEVQAAAAADV+BRAAAAAYOf7FEAAAABg5\u002fsUQAAAAABWDhVAAAAAIN0kFUAAAAAAqnEVQAAAAAB\u002fahVAAAAAYOVQFUAAAABgvHQVQAAAAEBgZRVAAAAAoBovFUAAAACg8VIVQAAAAKAaLxVAAAAAoEU2FUAAAADAn5oVQAAAAGAQ2BVAAAAAoBgEFkAAAADAdj4WQAAAAIBBYBZAAAAA4E+NFkAAAADgeGkWQAAAAMAehRZAAAAAwPWoFkAAAABAYpAWQAAAACDdpBZAAAAAQItsFkAAAABgZmYWQAAAACBaZBZAAAAAIINAFkAAAACgmRkWQAAAAMBLtxVAAAAAwHa+FUAAAAAAVOMVQAAAAEAzsxVAAAAAQInBFUAAAABg4yUVQAAAAGCPQhVAAAAAYDk0FUAAAADgUTgVQAAAAACqcRVAAAAAYOVQFUAAAACAajwVQAAAAMB0ExVAAAAAoMZLFUAAAACgxCAVQAAAACAGARVAAAAAgD0KFUAAAADgJAYVQAAAAGBmZhVAAAAAQItsFUAAAABgZLsVQAAAAECL7BVAAAAAQDXeFUAAAAAA\u002ftQVQAAAAGDjpRVAAAAAwJ+aFUAAAACgRTYVQAAAAGAOLRVAAAAAAAIrFUAAAADgo\u002fAUQAAAAOCj8BRAAAAAwMxMFUAAAABgOTQVQAAAAMD1qBVAAAAAQDOzFUA="},"type":"scatter","xaxis":"x","yaxis":"y2"},{"hovertemplate":"🏦 聯準會 \u002f 3 月期國債利率基準利率: %{y:.2f}%\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#fb923c","shape":"hv","width":2.0},"name":"🏦 聯準會 \u002f 3 月期國債利率基準利率 (^IRX)","x":["2026-06-08T00:00:00","2026-06-09T00:00:00","2026-06-10T00:00:00","2026-06-11T00:00:00","2026-06-12T00:00:00","2026-06-15T00:00:00","2026-06-16T00:00:00","2026-06-17T00:00:00","2026-06-18T00:00:00","2026-06-22T00:00:00","2026-06-23T00:00:00","2026-06-24T00:00:00","2026-06-25T00:00:00","2026-06-26T00:00:00","2026-06-29T00:00:00","2026-06-30T00:00:00","2026-07-01T00:00:00","2026-07-02T00:00:00","2026-07-03T00:00:00","2026-07-06T00:00:00","2026-07-07T00:00:00","2026-07-08T00:00:00","2026-07-09T00:00:00","2026-07-10T00:00:00","2026-07-13T00:00:00","2026-07-14T00:00:00","2026-07-15T00:00:00","2026-07-16T00:00:00","2026-07-17T00:00:00","2026-07-20T00:00:00","2026-07-21T00:00:00","2026-07-22T00:00:00","2026-07-23T00:00:00","2026-07-24T00:00:00","2026-07-27T00:00:00","2026-07-28T00:00:00","2026-07-29T00:00:00","2026-07-30T00:00:00","2026-07-31T00:00:00","2026-08-03T00:00:00","2026-08-04T00:00:00","2026-08-05T00:00:00","2026-08-06T00:00:00","2026-08-07T00:00:00","2026-08-10T00:00:00","2026-08-11T00:00:00","2026-08-12T00:00:00","2026-08-13T00:00:00","2026-08-14T00:00:00","2026-08-17T00:00:00","2026-08-18T00:00:00","2026-08-19T00:00:00","2026-08-20T00:00:00","2026-08-21T00:00:00","2026-08-24T00:00:00","2026-08-25T00:00:00","2026-08-26T00:00:00","2026-08-27T00:00:00","2026-08-28T00:00:00","2026-08-31T00:00:00","2026-09-01T00:00:00","2026-09-02T00:00:00","2026-09-03T00:00:00","2026-09-04T00:00:00","2026-09-07T00:00:00","2026-09-08T00:00:00","2026-09-09T00:00:00","2026-09-10T00:00:00","2026-09-11T00:00:00","2026-09-14T00:00:00","2026-09-15T00:00:00","2026-09-16T00:00:00","2026-09-17T00:00:00","2026-09-18T00:00:00","2026-09-21T00:00:00","2026-09-22T00:00:00","2026-09-23T00:00:00","2026-09-24T00:00:00","2026-09-25T00:00:00","2026-09-28T00:00:00","2026-09-29T00:00:00","2026-09-30T00:00:00","2026-10-01T00:00:00","2026-10-02T00:00:00","2026-10-05T00:00:00","2026-10-06T00:00:00","2026-10-07T00:00:00","2026-10-08T00:00:00","2026-10-09T00:00:00","2026-10-12T00:00:00","2026-10-13T00:00:00","2026-10-14T00:00:00","2026-10-15T00:00:00","2026-10-16T00:00:00","2026-10-19T00:00:00","2026-10-20T00:00:00","2026-10-21T00:00:00","2026-10-22T00:00:00","2026-10-23T00:00:00","2026-10-26T00:00:00","2026-10-27T00:00:00","2026-10-28T00:00:00","2026-10-29T00:00:00","2026-10-30T00:00:00","2026-11-02T00:00:00","2026-11-03T00:00:00","2026-11-04T00:00:00","2026-11-05T00:00:00","2026-11-06T00:00:00","2026-11-09T00:00:00","2026-11-10T00:00:00","2026-11-11T00:00:00","2026-11-12T00:00:00","2026-11-13T00:00:00","2026-11-16T00:00:00","2026-11-17T00:00:00","2026-11-18T00:00:00","2026-11-19T00:00:00","2026-11-20T00:00:00","2026-11-23T00:00:00","2026-11-24T00:00:00","2026-11-25T00:00:00","2026-11-26T00:00:00","2026-11-27T00:00:00","2026-11-30T00:00:00","2026-12-01T00:00:00","2026-12-02T00:00:00"],"y":{"dtype":"f8","bdata":"AAAA4CQGDUAAAADgehQNQAAAAOB6FA1AAAAAYOf7DEAAAAAAqvEMQAAAAACq8QxAAAAAgD0KDUAAAABgDi0NQAAAAICVQw1AAAAA4KNwDUAAAADAHoUNQAAAAMAehQ1AAAAA4KNwDUAAAAAA000NQAAAAOCjcA1AAAAA4CLbDUAAAACgmZkNQAAAAGAQWA1AAAAAYBBYDUAAAADAHoUNQAAAAMDMzA1AAAAAQLTIDUAAAABgvHQNQAAAACBcjw1AAAAAoPHSDUAAAACgmZkNQAAAACAGgQ1AAAAAwHSTDUAAAACg76cNQAAAAADXow1AAAAAQArXDUAAAACAwvUNQAAAAGBmZg5AAAAA4KNwDkAAAACAQWAOQAAAAOB6FA5AAAAAgJVDDUAAAABgZmYNQAAAAGC8dA1AAAAAoJmZDUAAAABACtcNQAAAAMDMzA1AAAAA4CLbDUAAAACAFK4NQAAAAMB2vg1AAAAAQArXDUAAAACg76cNQAAAAADXow1AAAAAwHSTDUAAAACAvp8NQAAAAADXow1AAAAAoJmZDUAAAACAvp8NQAAAAIAUrg1AAAAAgL6fDUAAAAAA16MNQAAAAMAehQ1AAAAAQItsDUAAAABACtcNQAAAAOAi2w1AAAAAYA4tDkAAAABgDi0OQAAAACCF6w1AAAAAAFYODkAAAAAAVg4OQAAAAEAzMw5AAAAA4KNwDkAAAABgj8IOQAAAAADTTQ9AAAAAQOF6D0AAAACAFK4PQAAAAGCPwg9AAAAA4FG4D0AAAACg8dIPQAAAAOAi2w9AAAAAwB4FEEAAAAAArBwQQAAAAMChRRBAAAAAIK5HEEAAAABAXjoQQAAAAGCPQhBAAAAAYLgeEEAAAADgItsPQAAAAACq8Q9AAAAAoG4SEEAAAABg4yUQQAAAAGDjJRBAAAAAQAgsEEAAAABAXjoQQAAAAEAzMxBAAAAAQF46EEAAAABAClcQQAAAAKAcWhBAAAAAIK5HEEAAAADAzEwQQAAAAIDrURBAAAAAIINAEEAAAAAghxYQQAAAAKDEIBBAAAAAoJkZEEAAAADA9SgQQAAAAIDC9Q9AAAAAYOf7D0AAAABAtMgPQAAAAOAi2w9AAAAAoJkZEEAAAACgmRkQQAAAAEBg5Q9AAAAAAAAAEEAAAAAA1yMQQAAAAIDCdRBAAAAAgMJ1EEAAAABgEoMQQAAAAKDtfBBAAAAAAACAEEAAAADgT40QQAAAAOB6lBBAAAAAIIeWEEAAAACg7XwQQAAAACCHlhBAAAAAQAisEEAAAABguJ4QQAAAAGC4nhBAAAAAAKycEEAAAAAgh5YQQAAAAMD30xBAAAAAACncEEA="},"type":"scatter","xaxis":"x","yaxis":"y2"},{"hovertemplate":"📊 那指盈餘殖利率: %{y:.2f}%\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#67e8f9","dash":"dashdot","width":2.0},"name":"📊 那指盈餘殖利率 (1\u002fPE)","x":["2026-06-08T00:00:00","2026-06-09T00:00:00","2026-06-10T00:00:00","2026-06-11T00:00:00","2026-06-12T00:00:00","2026-06-15T00:00:00","2026-06-16T00:00:00","2026-06-17T00:00:00","2026-06-18T00:00:00","2026-06-22T00:00:00","2026-06-23T00:00:00","2026-06-24T00:00:00","2026-06-25T00:00:00","2026-06-26T00:00:00","2026-06-29T00:00:00","2026-06-30T00:00:00","2026-07-01T00:00:00","2026-07-02T00:00:00","2026-07-03T00:00:00","2026-07-06T00:00:00","2026-07-07T00:00:00","2026-07-08T00:00:00","2026-07-09T00:00:00","2026-07-10T00:00:00","2026-07-13T00:00:00","2026-07-14T00:00:00","2026-07-15T00:00:00","2026-07-16T00:00:00","2026-07-17T00:00:00","2026-07-20T00:00:00","2026-07-21T00:00:00","2026-07-22T00:00:00","2026-07-23T00:00:00","2026-07-24T00:00:00","2026-07-27T00:00:00","2026-07-28T00:00:00","2026-07-29T00:00:00","2026-07-30T00:00:00","2026-07-31T00:00:00","2026-08-03T00:00:00","2026-08-04T00:00:00","2026-08-05T00:00:00","2026-08-06T00:00:00","2026-08-07T00:00:00","2026-08-10T00:00:00","2026-08-11T00:00:00","2026-08-12T00:00:00","2026-08-13T00:00:00","2026-08-14T00:00:00","2026-08-17T00:00:00","2026-08-18T00:00:00","2026-08-19T00:00:00","2026-08-20T00:00:00","2026-08-21T00:00:00","2026-08-24T00:00:00","2026-08-25T00:00:00","2026-08-26T00:00:00","2026-08-27T00:00:00","2026-08-28T00:00:00","2026-08-31T00:00:00","2026-09-01T00:00:00","2026-09-02T00:00:00","2026-09-03T00:00:00","2026-09-04T00:00:00","2026-09-07T00:00:00","2026-09-08T00:00:00","2026-09-09T00:00:00","2026-09-10T00:00:00","2026-09-11T00:00:00","2026-09-14T00:00:00","2026-09-15T00:00:00","2026-09-16T00:00:00","2026-09-17T00:00:00","2026-09-18T00:00:00","2026-09-21T00:00:00","2026-09-22T00:00:00","2026-09-23T00:00:00","2026-09-24T00:00:00","2026-09-25T00:00:00","2026-09-28T00:00:00","2026-09-29T00:00:00","2026-09-30T00:00:00","2026-10-01T00:00:00","2026-10-02T00:00:00","2026-10-05T00:00:00","2026-10-06T00:00:00","2026-10-07T00:00:00","2026-10-08T00:00:00","2026-10-09T00:00:00","2026-10-12T00:00:00","2026-10-13T00:00:00","2026-10-14T00:00:00","2026-10-15T00:00:00","2026-10-16T00:00:00","2026-10-19T00:00:00","2026-10-20T00:00:00","2026-10-21T00:00:00","2026-10-22T00:00:00","2026-10-23T00:00:00","2026-10-26T00:00:00","2026-10-27T00:00:00","2026-10-28T00:00:00","2026-10-29T00:00:00","2026-10-30T00:00:00","2026-11-02T00:00:00","2026-11-03T00:00:00","2026-11-04T00:00:00","2026-11-05T00:00:00","2026-11-06T00:00:00","2026-11-09T00:00:00","2026-11-10T00:00:00","2026-11-11T00:00:00","2026-11-12T00:00:00","2026-11-13T00:00:00","2026-11-16T00:00:00","2026-11-17T00:00:00","2026-11-18T00:00:00","2026-11-19T00:00:00","2026-11-20T00:00:00","2026-11-23T00:00:00","2026-11-24T00:00:00","2026-11-25T00:00:00","2026-11-26T00:00:00","2026-11-27T00:00:00","2026-11-30T00:00:00","2026-12-01T00:00:00","2026-12-02T00:00:00"],"y":{"dtype":"f8","bdata":"hetRuB6FDUDXo3A9CtcNQGZmZmZmZg5ArkfhehSuDUCamZmZmZkNQLgehetRuAxACtejcD0KDUBxPQrXo3ANQOF6FK5H4QxASOF6FK5HDUDsUbgehesNQBSuR+F6FA5AKVyPwvUoDkA9CtejcD0OQK5H4XoUrg1AMzMzMzMzDUBcj8L1KFwNQJqZmZmZmQ1AmpmZmZmZDUBI4XoUrkcNQK5H4XoUrg1AmpmZmZmZDUAzMzMzMzMNQB+F61G4Hg1AmpmZmZmZDUBcj8L1KFwNQB+F61G4Hg1AmpmZmZmZDUAAAAAAAAAOQAAAAAAAAA5AmpmZmZmZDUDD9Shcj8INQHsUrkfheg5ApHA9CtejDkC4HoXrUbgOQM3MzMzMzA5ASOF6FK5HD0B7FK5H4XoOQClcj8L1KA5AhetRuB6FDUDNzMzMzMwMQArXo3A9Cg1ACtejcD0KDUC4HoXrUbgMQM3MzMzMzAxA9ihcj8L1DEDNzMzMzMwMQI\u002fC9ShcjwxApHA9CtejDEC4HoXrUbgMQB+F61G4Hg1ACtejcD0KDUBcj8L1KFwNQEjhehSuRw1AcT0K16NwDUBI4XoUrkcNQEjhehSuRw1A4XoUrkfhDED2KFyPwvUMQArXo3A9Cg1AXI\u002fC9ShcDUAzMzMzMzMNQM3MzMzMzAxA4XoUrkfhDEDhehSuR+EMQPYoXI\u002fC9QxAMzMzMzMzDUBcj8L1KFwNQArXo3A9Cg1AMzMzMzMzDUBxPQrXo3ANQHE9CtejcA1A9ihcj8L1DEDhehSuR+EMQD0K16NwPQxAFK5H4XoUDEBmZmZmZmYMQGZmZmZmZgxAUrgehetRDECPwvUoXI8MQI\u002fC9ShcjwxAexSuR+F6DEB7FK5H4XoMQClcj8L1KAxA16NwPQrXC0DD9Shcj8ILQMP1KFyPwgtAKVyPwvUoDEAAAAAAAAAMQBSuR+F6FAxAKVyPwvUoDECkcD0K16MMQKRwPQrXowxASOF6FK5HDUD2KFyPwvUMQPYoXI\u002fC9QxApHA9CtejDEBxPQrXo3ANQIXrUbgehQ1ASOF6FK5HDUDhehSuR+EMQM3MzMzMzAxAMzMzMzMzDUAUrkfhehQOQGZmZmZmZg5AKVyPwvUoDkDD9Shcj8INQIXrUbgehQ9AH4XrUbgeD0BSuB6F61EOQI\u002fC9Shcjw5AFK5H4XoUDkApXI\u002fC9SgOQHsUrkfheg5AMzMzMzMzD0BxPQrXo3APQFyPwvUoXA9ACtejcD0KEEDsUbgehesQQMP1KFyPwg9AH4XrUbgeEEA9CtejcD0QQD0K16NwPRBAw\u002fUoXI\u002fCD0BI4XoUrkcPQOF6FK5H4Q5ACtejcD0KD0A="},"type":"scatter","xaxis":"x","yaxis":"y2"},{"hovertemplate":"📈 台股盈餘殖利率: %{y:.2f}%\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#86efac","dash":"dashdot","width":2.0},"name":"📈 台股盈餘殖利率 (1\u002fPE)","x":["2026-06-08T00:00:00","2026-06-09T00:00:00","2026-06-10T00:00:00","2026-06-11T00:00:00","2026-06-12T00:00:00","2026-06-15T00:00:00","2026-06-16T00:00:00","2026-06-17T00:00:00","2026-06-18T00:00:00","2026-06-22T00:00:00","2026-06-23T00:00:00","2026-06-24T00:00:00","2026-06-25T00:00:00","2026-06-26T00:00:00","2026-06-29T00:00:00","2026-06-30T00:00:00","2026-07-01T00:00:00","2026-07-02T00:00:00","2026-07-03T00:00:00","2026-07-06T00:00:00","2026-07-07T00:00:00","2026-07-08T00:00:00","2026-07-09T00:00:00","2026-07-10T00:00:00","2026-07-13T00:00:00","2026-07-14T00:00:00","2026-07-15T00:00:00","2026-07-16T00:00:00","2026-07-17T00:00:00","2026-07-20T00:00:00","2026-07-21T00:00:00","2026-07-22T00:00:00","2026-07-23T00:00:00","2026-07-24T00:00:00","2026-07-27T00:00:00","2026-07-28T00:00:00","2026-07-29T00:00:00","2026-07-30T00:00:00","2026-07-31T00:00:00","2026-08-03T00:00:00","2026-08-04T00:00:00","2026-08-05T00:00:00","2026-08-06T00:00:00","2026-08-07T00:00:00","2026-08-10T00:00:00","2026-08-11T00:00:00","2026-08-12T00:00:00","2026-08-13T00:00:00","2026-08-14T00:00:00","2026-08-17T00:00:00","2026-08-18T00:00:00","2026-08-19T00:00:00","2026-08-20T00:00:00","2026-08-21T00:00:00","2026-08-24T00:00:00","2026-08-25T00:00:00","2026-08-26T00:00:00","2026-08-27T00:00:00","2026-08-28T00:00:00","2026-08-31T00:00:00","2026-09-01T00:00:00","2026-09-02T00:00:00","2026-09-03T00:00:00","2026-09-04T00:00:00","2026-09-07T00:00:00","2026-09-08T00:00:00","2026-09-09T00:00:00","2026-09-10T00:00:00","2026-09-11T00:00:00","2026-09-14T00:00:00","2026-09-15T00:00:00","2026-09-16T00:00:00","2026-09-17T00:00:00","2026-09-18T00:00:00","2026-09-21T00:00:00","2026-09-22T00:00:00","2026-09-23T00:00:00","2026-09-24T00:00:00","2026-09-25T00:00:00","2026-09-28T00:00:00","2026-09-29T00:00:00","2026-09-30T00:00:00","2026-10-01T00:00:00","2026-10-02T00:00:00","2026-10-05T00:00:00","2026-10-06T00:00:00","2026-10-07T00:00:00","2026-10-08T00:00:00","2026-10-09T00:00:00","2026-10-12T00:00:00","2026-10-13T00:00:00","2026-10-14T00:00:00","2026-10-15T00:00:00","2026-10-16T00:00:00","2026-10-19T00:00:00","2026-10-20T00:00:00","2026-10-21T00:00:00","2026-10-22T00:00:00","2026-10-23T00:00:00","2026-10-26T00:00:00","2026-10-27T00:00:00","2026-10-28T00:00:00","2026-10-29T00:00:00","2026-10-30T00:00:00","2026-11-02T00:00:00","2026-11-03T00:00:00","2026-11-04T00:00:00","2026-11-05T00:00:00","2026-11-06T00:00:00","2026-11-09T00:00:00","2026-11-10T00:00:00","2026-11-11T00:00:00","2026-11-12T00:00:00","2026-11-13T00:00:00","2026-11-16T00:00:00","2026-11-17T00:00:00","2026-11-18T00:00:00","2026-11-19T00:00:00","2026-11-20T00:00:00","2026-11-23T00:00:00","2026-11-24T00:00:00","2026-11-25T00:00:00","2026-11-26T00:00:00","2026-11-27T00:00:00","2026-11-30T00:00:00","2026-12-01T00:00:00","2026-12-02T00:00:00"],"y":{"dtype":"f8","bdata":"UrgehetRDkCF61G4HoUNQI\u002fC9Shcjw5Aj8L1KFyPDkDsUbgehesNQArXo3A9Cg1AzczMzMzMDEDNzMzMzMwMQGZmZmZmZgxArkfhehSuC0AAAAAAAAAMQKRwPQrXowxAj8L1KFyPDECamZmZmZkNQFyPwvUoXA1ApHA9CtejDEAUrkfhehQMQD0K16NwPQxAPQrXo3A9DEBSuB6F61EMQArXo3A9Cg1A4XoUrkfhDEAfhetRuB4NQB+F61G4Hg1AH4XrUbgeDUCF61G4HoUNQPYoXI\u002fC9QxA9ihcj8L1DED2KFyPwvUOQB+F61G4Hg9A16NwPQrXDUBxPQrXo3ANQHE9CtejcA1APQrXo3A9DkA9CtejcD0OQMP1KFyPwg9AexSuR+F6EECF61G4HoUQQKRwPQrXow5AZmZmZmZmDkB7FK5H4XoOQJqZmZmZmQ1Aw\u002fUoXI\u002fCDUDXo3A9CtcNQFyPwvUoXA1ASOF6FK5HDUAK16NwPQoNQLgehetRuAxAzczMzMzMDEDNzMzMzMwMQB+F61G4Hg1AhetRuB6FDUBcj8L1KFwNQDMzMzMzMw1AhetRuB6FDUAzMzMzMzMNQM3MzMzMzAxAuB6F61G4DEB7FK5H4XoMQKRwPQrXowxAFK5H4XoUDECPwvUoXI8MQM3MzMzMzAxAUrgehetRDEDsUbgehesLQAAAAAAAAAxAAAAAAAAADEApXI\u002fC9SgMQI\u002fC9ShcjwxAzczMzMzMDEAK16NwPQoNQM3MzMzMzAxAexSuR+F6DEAAAAAAAAAMQK5H4XoUrgtAmpmZmZmZC0BxPQrXo3ALQIXrUbgehQtAhetRuB6FC0CF61G4HoULQK5H4XoUrgtAhetRuB6FC0BI4XoUrkcLQDMzMzMzMwtAj8L1KFyPCkB7FK5H4XoKQHsUrkfhegpAzczMzMzMCkDNzMzMzMwKQM3MzMzMzApASOF6FK5HC0AfhetRuB4LQBSuR+F6FAxAAAAAAAAADEApXI\u002fC9SgMQHsUrkfhegxAKVyPwvUoDECkcD0K16MMQKRwPQrXowxApHA9CtejDECkcD0K16MMQBSuR+F6FAxAexSuR+F6DEAzMzMzMzMNQFyPwvUoXA1AexSuR+F6DkC4HoXrUbgOQMP1KFyPwg9ApHA9CtejEECuR+F6FK4PQOF6FK5H4Q5A16NwPQrXDUCkcD0K16MOQD0K16NwPQ5AFK5H4XoUEEB7FK5H4XoQQHE9CtejcBBAKVyPwvUoEUBSuB6F61ESQOxRuB6F6xFAcT0K16NwEEBI4XoUrkcRQNejcD0K1xBAzczMzMzMEEAK16NwPQoQQMP1KFyPwg9AAAAAAAAAEEA="},"type":"scatter","xaxis":"x","yaxis":"y2"},{"hovertemplate":"💎 美股對美債 10Y ERP: %{y:+.2f}%\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#e879f9","width":2.5},"name":"💎 美股對美債 10Y ERP 溢酬","x":["2026-06-08T00:00:00","2026-06-09T00:00:00","2026-06-10T00:00:00","2026-06-11T00:00:00","2026-06-12T00:00:00","2026-06-15T00:00:00","2026-06-16T00:00:00","2026-06-17T00:00:00","2026-06-18T00:00:00","2026-06-22T00:00:00","2026-06-23T00:00:00","2026-06-24T00:00:00","2026-06-25T00:00:00","2026-06-26T00:00:00","2026-06-29T00:00:00","2026-06-30T00:00:00","2026-07-01T00:00:00","2026-07-02T00:00:00","2026-07-03T00:00:00","2026-07-06T00:00:00","2026-07-07T00:00:00","2026-07-08T00:00:00","2026-07-09T00:00:00","2026-07-10T00:00:00","2026-07-13T00:00:00","2026-07-14T00:00:00","2026-07-15T00:00:00","2026-07-16T00:00:00","2026-07-17T00:00:00","2026-07-20T00:00:00","2026-07-21T00:00:00","2026-07-22T00:00:00","2026-07-23T00:00:00","2026-07-24T00:00:00","2026-07-27T00:00:00","2026-07-28T00:00:00","2026-07-29T00:00:00","2026-07-30T00:00:00","2026-07-31T00:00:00","2026-08-03T00:00:00","2026-08-04T00:00:00","2026-08-05T00:00:00","2026-08-06T00:00:00","2026-08-07T00:00:00","2026-08-10T00:00:00","2026-08-11T00:00:00","2026-08-12T00:00:00","2026-08-13T00:00:00","2026-08-14T00:00:00","2026-08-17T00:00:00","2026-08-18T00:00:00","2026-08-19T00:00:00","2026-08-20T00:00:00","2026-08-21T00:00:00","2026-08-24T00:00:00","2026-08-25T00:00:00","2026-08-26T00:00:00","2026-08-27T00:00:00","2026-08-28T00:00:00","2026-08-31T00:00:00","2026-09-01T00:00:00","2026-09-02T00:00:00","2026-09-03T00:00:00","2026-09-04T00:00:00","2026-09-07T00:00:00","2026-09-08T00:00:00","2026-09-09T00:00:00","2026-09-10T00:00:00","2026-09-11T00:00:00","2026-09-14T00:00:00","2026-09-15T00:00:00","2026-09-16T00:00:00","2026-09-17T00:00:00","2026-09-18T00:00:00","2026-09-21T00:00:00","2026-09-22T00:00:00","2026-09-23T00:00:00","2026-09-24T00:00:00","2026-09-25T00:00:00","2026-09-28T00:00:00","2026-09-29T00:00:00","2026-09-30T00:00:00","2026-10-01T00:00:00","2026-10-02T00:00:00","2026-10-05T00:00:00","2026-10-06T00:00:00","2026-10-07T00:00:00","2026-10-08T00:00:00","2026-10-09T00:00:00","2026-10-12T00:00:00","2026-10-13T00:00:00","2026-10-14T00:00:00","2026-10-15T00:00:00","2026-10-16T00:00:00","2026-10-19T00:00:00","2026-10-20T00:00:00","2026-10-21T00:00:00","2026-10-22T00:00:00","2026-10-23T00:00:00","2026-10-26T00:00:00","2026-10-27T00:00:00","2026-10-28T00:00:00","2026-10-29T00:00:00","2026-10-30T00:00:00","2026-11-02T00:00:00","2026-11-03T00:00:00","2026-11-04T00:00:00","2026-11-05T00:00:00","2026-11-06T00:00:00","2026-11-09T00:00:00","2026-11-10T00:00:00","2026-11-11T00:00:00","2026-11-12T00:00:00","2026-11-13T00:00:00","2026-11-16T00:00:00","2026-11-17T00:00:00","2026-11-18T00:00:00","2026-11-19T00:00:00","2026-11-20T00:00:00","2026-11-23T00:00:00","2026-11-24T00:00:00","2026-11-25T00:00:00","2026-11-26T00:00:00","2026-11-27T00:00:00","2026-11-30T00:00:00","2026-12-01T00:00:00","2026-12-02T00:00:00"],"y":{"dtype":"f8","bdata":"hetRuB6F67+amZmZmZnpv65H4XoUrue\u002fAAAAAAAA6L9I4XoUrkfpvylcj8L1KOy\u002fmpmZmZmZ6b\u002f2KFyPwvXov+F6FK5H4eq\u002fMzMzMzMz678AAAAAAADov3sUrkfheuS\u002f16NwPQrX47\u002fhehSuR+Hivx+F61G4HuW\u002fpHA9Ctej6L+amZmZmZnpv0jhehSuR+m\u002fSOF6FK5H6b89CtejcD3qvz0K16NwPeq\u002f16NwPQrX6797FK5H4Xrsv8P1KFyPwu2\u002fH4XrUbge7b9xPQrXo3Dtvx+F61G4Hu2\u002f16NwPQrX679I4XoUrkfpvzMzMzMzM+u\u002fw\u002fUoXI\u002fC7b8UrkfhehTuv3sUrkfheuy\u002fMzMzMzMz67+amZmZmZnpvwAAAAAAAOi\u002fuB6F61G45r8zMzMzMzPrvwrXo3A9Cu+\u002fAAAAAAAA8L97FK5H4Xrwv65H4XoUru+\u002fpHA9Ctej8L8fhetRuB7xv5qZmZmZmfG\u002f9ihcj8L18L9I4XoUrkfxvx+F61G4HvG\u002f7FG4HoXr8b8UrkfhehTyvx+F61G4HvG\u002fUrgehetR8L97FK5H4Xrwv0jhehSuR\u002fG\u002fUrgehetR8L9cj8L1KFzvvwAAAAAAAPC\u002f9ihcj8L18L+amZmZmZnxvxSuR+F6FPK\u002fFK5H4XoU8r9mZmZmZmbyv4\u002fC9Shcj\u002fK\u002fuB6F61G48r+4HoXrUbjyvwrXo3A9CvO\u002fCtejcD0K879SuB6F61H0v3E9CtejcPW\u002f9ihcj8L19L8fhetRuB71v0jhehSuR\u002fW\u002fSOF6FK5H9b89CtejcD32v+F6FK5H4fa\u002fXI\u002fC9Shc97\u002f2KFyPwvX4v8P1KFyPwvm\u002fPQrXo3A9+r+4HoXrUbj6vwrXo3A9Cvu\u002frkfhehSu+7\u002fhehSuR+H6vylcj8L1KPy\u002fSOF6FK5H\u002fb\u002fNzMzMzMz8v\u002fYoXI\u002fC9fy\u002fXI\u002fC9Shc+7\u002fXo3A9Ctf7v65H4XoUrvu\u002fMzMzMzMz+7\u002fD9Shcj8L5vylcj8L1KPi\u002fCtejcD0K979SuB6F61H4vwAAAAAAAPi\u002fH4XrUbge+b9SuB6F61H0v83MzMzMzPS\u002fSOF6FK5H9b8UrkfhehT2vzMzMzMzM\u002fe\u002fcT0K16Nw9b+4HoXrUbjyv3E9CtejcPG\u002f4XoUrkfh8r+4HoXrUbjyv83MzMzMzOy\u002fCtejcD0K778fhetRuB7xv4\u002fC9Shcj\u002fK\u002f16NwPQrX879I4XoUrkf1v3E9CtejcPW\u002fhetRuB6F87+4HoXrUbjyv2ZmZmZmZvK\u002fpHA9Ctej8L\u002fD9Shcj8Llv2ZmZmZmZu6\u002f16NwPQrX679I4XoUrkfpv0jhehSuR+m\u002fCtejcD0K778pXI\u002fC9SjwvwrXo3A9CvO\u002fMzMzMzMz878="},"type":"scatter","xaxis":"x","yaxis":"y2"},{"hovertemplate":"⚖️ 台股獲利對美債 10Y ERP: %{y:+.2f}%\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#2dd4bf","width":2.5},"name":"⚖️ 台股獲利對美債 10Y ERP","x":["2026-06-08T00:00:00","2026-06-09T00:00:00","2026-06-10T00:00:00","2026-06-11T00:00:00","2026-06-12T00:00:00","2026-06-15T00:00:00","2026-06-16T00:00:00","2026-06-17T00:00:00","2026-06-18T00:00:00","2026-06-22T00:00:00","2026-06-23T00:00:00","2026-06-24T00:00:00","2026-06-25T00:00:00","2026-06-26T00:00:00","2026-06-29T00:00:00","2026-06-30T00:00:00","2026-07-01T00:00:00","2026-07-02T00:00:00","2026-07-03T00:00:00","2026-07-06T00:00:00","2026-07-07T00:00:00","2026-07-08T00:00:00","2026-07-09T00:00:00","2026-07-10T00:00:00","2026-07-13T00:00:00","2026-07-14T00:00:00","2026-07-15T00:00:00","2026-07-16T00:00:00","2026-07-17T00:00:00","2026-07-20T00:00:00","2026-07-21T00:00:00","2026-07-22T00:00:00","2026-07-23T00:00:00","2026-07-24T00:00:00","2026-07-27T00:00:00","2026-07-28T00:00:00","2026-07-29T00:00:00","2026-07-30T00:00:00","2026-07-31T00:00:00","2026-08-03T00:00:00","2026-08-04T00:00:00","2026-08-05T00:00:00","2026-08-06T00:00:00","2026-08-07T00:00:00","2026-08-10T00:00:00","2026-08-11T00:00:00","2026-08-12T00:00:00","2026-08-13T00:00:00","2026-08-14T00:00:00","2026-08-17T00:00:00","2026-08-18T00:00:00","2026-08-19T00:00:00","2026-08-20T00:00:00","2026-08-21T00:00:00","2026-08-24T00:00:00","2026-08-25T00:00:00","2026-08-26T00:00:00","2026-08-27T00:00:00","2026-08-28T00:00:00","2026-08-31T00:00:00","2026-09-01T00:00:00","2026-09-02T00:00:00","2026-09-03T00:00:00","2026-09-04T00:00:00","2026-09-07T00:00:00","2026-09-08T00:00:00","2026-09-09T00:00:00","2026-09-10T00:00:00","2026-09-11T00:00:00","2026-09-14T00:00:00","2026-09-15T00:00:00","2026-09-16T00:00:00","2026-09-17T00:00:00","2026-09-18T00:00:00","2026-09-21T00:00:00","2026-09-22T00:00:00","2026-09-23T00:00:00","2026-09-24T00:00:00","2026-09-25T00:00:00","2026-09-28T00:00:00","2026-09-29T00:00:00","2026-09-30T00:00:00","2026-10-01T00:00:00","2026-10-02T00:00:00","2026-10-05T00:00:00","2026-10-06T00:00:00","2026-10-07T00:00:00","2026-10-08T00:00:00","2026-10-09T00:00:00","2026-10-12T00:00:00","2026-10-13T00:00:00","2026-10-14T00:00:00","2026-10-15T00:00:00","2026-10-16T00:00:00","2026-10-19T00:00:00","2026-10-20T00:00:00","2026-10-21T00:00:00","2026-10-22T00:00:00","2026-10-23T00:00:00","2026-10-26T00:00:00","2026-10-27T00:00:00","2026-10-28T00:00:00","2026-10-29T00:00:00","2026-10-30T00:00:00","2026-11-02T00:00:00","2026-11-03T00:00:00","2026-11-04T00:00:00","2026-11-05T00:00:00","2026-11-06T00:00:00","2026-11-09T00:00:00","2026-11-10T00:00:00","2026-11-11T00:00:00","2026-11-12T00:00:00","2026-11-13T00:00:00","2026-11-16T00:00:00","2026-11-17T00:00:00","2026-11-18T00:00:00","2026-11-19T00:00:00","2026-11-20T00:00:00","2026-11-23T00:00:00","2026-11-24T00:00:00","2026-11-25T00:00:00","2026-11-26T00:00:00","2026-11-27T00:00:00","2026-11-30T00:00:00","2026-12-01T00:00:00","2026-12-02T00:00:00"],"y":{"dtype":"f8","bdata":"UrgehetR6L\u002fhehSuR+HqvwrXo3A9Cue\u002fexSuR+F65L8AAAAAAADov+F6FK5H4eq\u002fj8L1KFyP6r+F61G4HoXrv83MzMzMzOy\u002fzczMzMzM8L+uR+F6FK7vvz0K16NwPeq\u002fPQrXo3A96r9xPQrXo3Dlv2ZmZmZmZua\u002f4XoUrkfh6r+4HoXrUbjuv7gehetRuO6\u002fuB6F61G47r8UrkfhehTuv83MzMzMzOy\u002fuB6F61G47r\u002fNzMzMzMzsv8P1KFyPwu2\u002fCtejcD0K77\u002fNzMzMzMzsv8P1KFyPwu2\u002fZmZmZmZm7r9xPQrXo3Dlv7gehetRuOa\u002fzczMzMzM7L9cj8L1KFzvv1K4HoXrUfC\u002fzczMzMzM7L+F61G4HoXrvylcj8L1KOS\u002fAAAAAAAA4L\u002f2KFyPwvXgvx+F61G4Hu2\u002fexSuR+F67L89CtejcD3qv3E9CtejcO2\u002fZmZmZmZm7r\u002fD9Shcj8Ltv3sUrkfhevC\u002fUrgehetR8L\u002fNzMzMzMzwv83MzMzMzPC\u002fmpmZmZmZ8b\u002fsUbgehevxvx+F61G4HvG\u002fuB6F61G47r97FK5H4Xrwv3E9CtejcPG\u002fKVyPwvUo8L+uR+F6FK7vv\u002fYoXI\u002fC9fC\u002fSOF6FK5H8b+PwvUoXI\u002fyv+F6FK5H4fK\u002fpHA9Ctej9L+uR+F6FK7zv4\u002fC9Shcj\u002fK\u002f16NwPQrX87+kcD0K16P0v\u002fYoXI\u002fC9fS\u002fcT0K16Nw9b+4HoXrUbj2v2ZmZmZmZva\u002fw\u002fUoXI\u002fC9b\u002fsUbgehev1v4\u002fC9Shcj\u002fa\u002fPQrXo3A99r8AAAAAAAD4vwAAAAAAAPi\u002fUrgehetR+L\u002fhehSuR+H6v4XrUbgehfu\u002f16NwPQrX+7\u002fNzMzMzMz8v83MzMzMzPy\u002fmpmZmZmZ\u002fb9I4XoUrkf9vxSuR+F6FP6\u002f16NwPQrX\u002f79cj8L1KFz\u002fv4XrUbgehf+\u002fFK5H4XoU\u002fr89CtejcD3+vz0K16NwPf6\u002f9ihcj8L1\u002fL\u002fNzMzMzMz8v0jhehSuR\u002fm\u002fmpmZmZmZ+b\u002fsUbgehev5v\u002fYoXI\u002fC9fi\u002fFK5H4XoU+r\u002fsUbgehev1v4\u002fC9Shcj\u002fa\u002fj8L1KFyP9r+PwvUoXI\u002f2v6RwPQrXo\u002fi\u002f4XoUrkfh9r97FK5H4Xr0v4XrUbgehfO\u002fPQrXo3A98r\u002fNzMzMzMzwv9ejcD0K1+u\u002fZmZmZmZm5r\u002fNzMzMzMzsv+xRuB6F6\u002fG\u002fUrgehetR9L9SuB6F61H0v+xRuB6F6\u002fW\u002fmpmZmZmZ8b9cj8L1KFzvv7gehetRuO6\u002fUrgehetR6L8fhetRuB7Vvylcj8L1KNy\u002fSOF6FK5H6b\u002f2KFyPwvXgv3sUrkfheuS\u002frkfhehSu578fhetRuB7tv0jhehSuR\u002fG\u002fSOF6FK5H8b8="},"type":"scatter","xaxis":"x","yaxis":"y2"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"xaxis":{"anchor":"y","domain":[0.0,0.94],"title":{"text":"日期 (Date)"},"gridcolor":"#1e293b","showgrid":true},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"\u003cb\u003e股市大盤指數 (Points)\u003c\u002fb\u003e","font":{"color":"#38bdf8"}},"gridcolor":"#1e293b","showgrid":true},"yaxis2":{"anchor":"x","overlaying":"y","side":"right","title":{"text":"\u003cb\u003e殖利率 \u002f 盈餘殖利率 \u002f ERP 溢酬 (%)\u003c\u002fb\u003e","font":{"color":"#f43f5e"}},"gridcolor":"#334155","showgrid":false},"shapes":[{"line":{"color":"#94a3b8","dash":"dot","width":1.5},"type":"line","x0":0,"x1":1,"xref":"x domain","y0":0.0,"y1":0.0,"yref":"y2"}],"annotations":[{"font":{"color":"#cbd5e1","size":12},"showarrow":false,"text":"ERP=0% 股債倒掛臨界點","x":1,"xanchor":"right","xref":"x domain","y":0.0,"yanchor":"top","yref":"y"}],"title":{"font":{"size":20,"color":"#f8fafc","family":"Microsoft JhengHei"},"text":"\u003cb\u003e🐻 DualBear 台美股總體經濟、美債與去估值戰略全景圖\u003c\u002fb\u003e"},"hoverlabel":{"font":{"color":"#ffffff","size":13,"family":"Microsoft JhengHei"},"bgcolor":"rgba(15, 23, 42, 0.95)","bordercolor":"#38bdf8","namelength":-1},"font":{"color":"#cbd5e1"},"margin":{"t":70,"b":50,"l":70,"r":80},"hovermode":"x unified","showlegend":false,"paper_bgcolor":"#0b0f19","plot_bgcolor":"#111827","height":720},                        {"responsive": true}                    )                };            </script>        </div>
+  </div>
+
+  <!-- ERP 專業戰略說明沉浸式常駐卡片 (位於圖表下方，免開彈窗直覺閱讀) -->
+  <div class="macro-guide-card">
+    <div class="macro-guide-header">
+      <h5 class="fw-bold text-info mb-0">
+        🏛️ 華爾街量化核心：為什麼股對債 ERP 減的是 10Y 美債，而不是 3M 或 1Y？
+      </h5>
+    </div>
+    <div class="macro-guide-body p-4">
+      <p class="text-secondary mb-3">
+        在全球頂級投行（高盛、大摩、橋水）的資產配置架構中，<strong>股權風險溢酬 (ERP, Equity Risk Premium)</strong> 的標準公式永遠錨定 <strong>10 年期美國公債 (^TNX)</strong>，而非短期國債，其背後有三大不可撼動的金融經濟學邏輯：
+      </p>
+
+      <div class="formula-box">
+        <strong>Fed Model 經典定價公式：</strong><br>
+        ERP = 股票盈餘殖利率 (1 / PE) - 10 年期公債殖利率 (^TNX)<br>
+        <span class="text-warning">※ 當 ERP &lt; 0 時（如當前負值倒掛），稱為「股權溢酬倒掛」：承擔股票虧損風險，賺得竟比無風險公債還少！</span>
+      </div>
+
+      <div class="point-card" style="border-left-color: #38bdf8;">
+        <div class="point-title">1. ⏳ 存續期間與現金流的生命週期匹配 (Duration Matching)</div>
+        <p class="point-desc">
+          • <strong>股票是「永續資產」</strong>：投資指數（那指或台股加權），買的是企業未來 10 年、20 年甚至更長遠的現金流貼現，股票的隱含存續期間 (Duration) 通常在 <strong>15 ~ 25 年</strong> 左右。<br>
+          • <strong>3M / 1Y 是「短命資產」</strong>：數月後即到期，面臨巨大的再投資利率風險。<br>
+          • <strong>10Y 是長線巨資的定價之錨</strong>：主權基金、壽險與退休基金資金鎖定週期長達數年，核心考量是：「<em>把資金鎖進 10 年美債可無風險年領 4.8%~5.0% 達十年；若要去冒大跌風險投資股票十年，股票盈餘殖利率能給超過無風險美債嗎？</em>」
+        </p>
+      </div>
+
+      <div class="point-card" style="border-left-color: #f43f5e;">
+        <div class="point-title">2. 🏛️ 排除聯準會短期升降息雜音，反映真實長期資本成本</div>
+        <p class="point-desc">
+          • <strong>3M / 1Y 受政策短期直接操控</strong>：短債利率本質上就是聯邦基金利率，降息循環啟動時會在幾個月內劇烈變動，若拿它計算，ERP 會因聯準會主席一句話而劇烈失真。<br>
+          • <strong>10Y 公債是自由市場千億資金搏殺定價</strong>：反映市場對「長期實質成長 + 長期通膨」的客觀定價，是全球公認的<strong>「真實資本成本 (Cost of Capital)」</strong>。
+        </p>
+      </div>
+
+      <div class="point-card" style="border-left-color: #4ade80;">
+        <div class="point-title">3. 🎯 華爾街 Fed Model 經典判斷標準</div>
+        <p class="point-desc">
+          • <strong>ERP &gt; 2% ~ 3% (合理/便宜)</strong>：股市實質獲利回報顯著高於無風險利率，資金蜂擁進場推升股市。<br>
+          • <strong>ERP &lt; 0% (極度昂貴/倒掛)</strong>：股票性價比極低，機構法人必然啟動<strong>「去估值提款賣股、資金大搬家轉進美債」</strong>，這正是台美雙市場當前回檔去估值的核心推動力！
+        </p>
+      </div>
+
+      <div class="point-card" style="border-left-color: #fb923c;">
+        <div class="point-title">💡 補充：那 3M 短債在系統中的戰略功能是什麼？</div>
+        <p class="point-desc">
+          • <strong>3M 短債 (^IRX)</strong>：專職用來監測<strong>「殖利率曲線倒掛 (10Y - 3M)」</strong>，是半世紀以來預測美國實體經濟衰退準確率逾 90% 的宏觀雷達。<br>
+          • <strong>10Y 美債 (^TNX)</strong>：專職擔任<strong>「全球各類資產的去估值定價尺規」</strong>。<br>
+          兩者各司其職、雙維兼具，建構起 SmartVest 完整的宏觀量化視野！
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY_STATES = 'smartvest_macro_trace_states';
+    const STORAGE_KEY_BTN = 'smartvest_macro_active_btn';
+
+    function getPlotlyDiv() {
+      return document.getElementsByClassName('plotly-graph-div')[0];
+    }
+
+    function saveState(activeBtnId) {
+      try {
+        const states = [];
+        for (let i = 0; i < 9; i++) {
+          const chk = document.getElementById('chk_trace_' + i);
+          states.push(chk ? chk.checked : true);
+        }
+        localStorage.setItem(STORAGE_KEY_STATES, JSON.stringify(states));
+        if (activeBtnId) {
+          localStorage.setItem(STORAGE_KEY_BTN, activeBtnId);
+        } else {
+          localStorage.removeItem(STORAGE_KEY_BTN);
+        }
+      } catch (e) {
+        console.warn('localStorage access failed:', e);
+      }
+    }
+
+    function toggleTrace(traceIndex, isVisible) {
+      const pDiv = getPlotlyDiv();
+      if (!pDiv) return;
+      Plotly.restyle(pDiv, { visible: isVisible ? true : false }, [traceIndex]);
+      // 取消快捷按鈕高亮並儲存自訂狀態
+      document.querySelectorAll('.btn-quick').forEach(b => b.classList.remove('active'));
+      saveState(null);
+    }
+
+    function setPreset(states, btnElement) {
+      const pDiv = getPlotlyDiv();
+      if (!pDiv) return;
+
+      let btnId = null;
+      if (btnElement) {
+        document.querySelectorAll('.btn-quick').forEach(b => b.classList.remove('active'));
+        btnElement.classList.add('active');
+        btnId = btnElement.id;
+      }
+
+      for (let i = 0; i < states.length; i++) {
+        const chk = document.getElementById('chk_trace_' + i);
+        if (chk) chk.checked = states[i];
+        Plotly.restyle(pDiv, { visible: states[i] ? true : false }, [i]);
+      }
+      saveState(btnId);
+    }
+
+    // 頁面載入時自動恢復使用者的記憶設定
+    function restoreState() {
+      const pDiv = getPlotlyDiv();
+      if (!pDiv) return;
+
+      try {
+        const savedStates = localStorage.getItem(STORAGE_KEY_STATES);
+        const savedBtn = localStorage.getItem(STORAGE_KEY_BTN);
+
+        if (savedStates) {
+          const states = JSON.parse(savedStates);
+          document.querySelectorAll('.btn-quick').forEach(b => b.classList.remove('active'));
+          if (savedBtn) {
+            const btn = document.getElementById(savedBtn);
+            if (btn) btn.classList.add('active');
+          }
+
+          for (let i = 0; i < states.length; i++) {
+            const chk = document.getElementById('chk_trace_' + i);
+            if (chk) chk.checked = states[i];
+            Plotly.restyle(pDiv, { visible: states[i] ? true : false }, [i]);
+          }
+        }
+      } catch (e) {
+        console.warn('Restore state failed:', e);
+      }
+    }
+
+    // 等候 Plotly 渲染完畢後自動還原偏好
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(restoreState, 200);
+    });
+  </script>
+</body>
+</html>
